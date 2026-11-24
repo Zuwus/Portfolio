@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Vinyl Portrait Player
+   Layers inside .vinyl__stage (a square):
+     halo  : soft purple light behind everything
+     pulse : <canvas> with the constellation ring (drawn by vinylEngine.js)
+     frame : the record. It morphs from a circle into the portrait's own proportions.
+       spinner (rotates): photo, tint, grooves, label
+       sheen  (stays still): the light catching the vinyl
+   ========================================================================== */
+
+.vinyl {
+  --vinyl-ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  width: 100%;
+  max-width: 500px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  animation: vinyl-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s backwards;
+}
+@keyframes vinyl-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+.vinyl__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size; /* lets the label size itself with cqw units */
+  isolation: isolate;
+}
+
+.vinyl__halo {
+  position: absolute;
+  inset: 8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(113, 55, 200, 0.4), transparent 66%);
+  filter: blur(38px);
+  opacity: 0.5;
+  transition: opacity 1.2s ease;
+}
+.vinyl.is-playing .vinyl__halo { opacity: 0.9; }
+
+.vinyl__pulse {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+.vinyl.is-revealed .vinyl__pulse { opacity: 0.5; }
+
+/* ---------- The record (a <button>, so it is keyboard accessible) ---------- */
+.vinyl__frame {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 1;
+  display: block;
+  width: 72%;
+  height: 72%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  box-shadow:
+    0 34px 60px -26px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(229, 217, 255, 0.09);
+  transition:
+    width 0.85s var(--vinyl-ease),
+    height 0.85s var(--vinyl-ease),
+    border-radius 0.85s var(--vinyl-ease),
+    box-shadow 0.85s ease;
+}
+.vinyl.is-playing .vinyl__frame {
+  box-shadow:
+    0 34px 60px -26px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(229, 217, 255, 0.12),
+    0 0 46px -14px rgba(113, 55, 200, 0.55);
+}
+.vinyl.is-revealed .vinyl__frame {
+  width: var(--pw);
+  height: var(--ph);
+  border-radius: 22px;
+  box-shadow:
+    0 40px 80px -30px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(229, 217, 255, 0.18),
+    0 0 60px -18px rgba(113, 55, 200, 0.5);
+}
+.vinyl.is-unavailable .vinyl__frame { cursor: default; }
+
+/* The global :focus-visible rule sets a 6px radius: keep the record's own shape */
+.vinyl__frame:focus-visible { border-radius: 50%; outline-offset: 5px; }
+.vinyl.is-revealed .vinyl__frame:focus-visible { border-radius: 22px; }
+
+/* ---------- Rotating layers ---------- */
+.vinyl__spinner {
+  position: absolute;
+  inset: 0;
+  display: block;
+  will-change: transform;
+}
+
+.vinyl__photo {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.vinyl.is-revealed .vinyl__photo {
+  /* Counter-rotate without a CSS transition so per-frame vinyl updates cannot
+     lag, tilt, or flip the revealed portrait. */
+  transform: rotate(var(--vinyl-counter-angle, 0deg));
+}
+
+.vinyl__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--disc-focus, 50% 70%);
+  transform: scale(1.12);
+  filter: brightness(0.74) saturate(0.85) contrast(1.05);
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transition:
+    transform 0.85s var(--vinyl-ease),
+    filter 0.85s ease,
+    object-position 0.85s var(--vinyl-ease);
+}
+.vinyl.is-revealed .vinyl__img {
+  transform: scale(1);
+  object-position: 50% 50%;
+  filter: none;
+}
+
+/* Darkens the photo toward the rim so it reads as black vinyl */
+.vinyl__tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(11, 10, 16, 0.08) 28%, rgba(11, 10, 16, 0.55) 100%);
+  transition: opacity 0.5s ease 0.25s;
+}
+
+/* Fine grooves: two irregular periods (so they never look like a pattern),
+   plus a few wider gaps between "tracks". Masked to leave the label area and the rim clean. */
+.vinyl__grooves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(closest-side, transparent 0 46%, rgba(0, 0, 0, 0.4) 46.3%, transparent 46.9% 63%, rgba(0, 0, 0, 0.4) 63.3%, transparent 63.9% 79%, rgba(0, 0, 0, 0.4) 79.3%, transparent 79.9%),
+    repeating-radial-gradient(closest-side, transparent 0 2px, rgba(0, 0, 0, 0.24) 2.7px, transparent 3.5px, transparent 3.7px),
+    repeating-radial-gradient(closest-side, transparent 0 4.2px, rgba(229, 217, 255, 0.05) 5px, transparent 5.8px, transparent 6.1px);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 0 29%, #000 32%, #000 95%, transparent 99%);
+  mask-image: radial-gradient(closest-side, transparent 0 29%, #000 32%, #000 95%, transparent 99%);
+  transition: opacity 0.4s ease 0.15s;
+}
+
+/* Centre label with the zoWos wordmark */
+.vinyl__label {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 18.7cqw; /* 26% of the 72% disc */
+  height: 18.7cqw;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 34% 28%, #9a6df0 0%, var(--purple) 52%, #34186b 100%);
+  box-shadow:
+    0 0 0 2px rgba(11, 10, 16, 0.6),
+    0 0 0 3px rgba(229, 217, 255, 0.12),
+    inset 0 0 14px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.35s ease 0.1s;
+}
+.vinyl__label .wordmark {
+  font-size: 3.7cqw;
+  transform: translateY(-3.4cqw);
+  text-shadow: 0 1px 6px rgba(11, 10, 16, 0.4);
+}
+.vinyl__label .wordmark__w { color: var(--highlight); text-shadow: 0 0 10px rgba(229, 217, 255, 0.5); }
+/* The spindle hole */
+.vinyl__label::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.7cqw;
+  height: 1.7cqw;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px rgba(229, 217, 255, 0.22), inset 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Fixed light: stays put while the record turns, like a real window reflection */
+.vinyl__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 30deg,
+    transparent 0deg,
+    rgba(229, 217, 255, 0.16) 22deg,
+    transparent 56deg,
+    transparent 180deg,
+    rgba(167, 139, 250, 0.12) 206deg,
+    transparent 240deg
+  );
+  box-shadow: inset 0 0 0 1.5px rgba(229, 217, 255, 0.1);
+  transition: opacity 0.5s ease 0.15s;
+}
+
+/* Revealed: the vinyl dressing fades out (quickly, so the portrait seems to emerge),
+   and returns after the record has begun to shrink back. */
+.vinyl.is-revealed .vinyl__tint,
+.vinyl.is-revealed .vinyl__grooves,
+.vinyl.is-revealed .vinyl__label,
+.vinyl.is-revealed .vinyl__sheen {
+  opacity: 0;
+  transition-delay: 0s;
+}
+.vinyl.is-revealed .vinyl__label { transition-duration: 0.25s; }
+.vinyl.is-revealed .vinyl__grooves { transition-duration: 0.3s; }
+
+/* ---------- Controls ---------- */
+.vinyl__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.vinyl__btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: rgba(25, 21, 34, 0.6);
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.2s ease;
+}
+.vinyl__btn:hover {
+  color: var(--highlight);
+  border-color: rgba(167, 139, 250, 0.55);
+  background: rgba(167, 139, 250, 0.1);
+}
+.vinyl__btn:active { transform: scale(0.94); }
+.vinyl__btn:focus-visible { border-radius: 50%; }
+.vinyl__btn[aria-disabled='true'] { opacity: 0.4; cursor: not-allowed; }
+.vinyl__btn[aria-disabled='true']:hover {
+  color: var(--text-muted);
+  border-color: var(--border);
+  background: rgba(25, 21, 34, 0.6);
+}
+@media (pointer: coarse) {
+  .vinyl__btn { width: 44px; height: 44px; }
+}
+
+/* Screen-reader-only live region */
+.vinyl__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 899px) {
+  .vinyl { max-width: 400px; }
+}
+
+/* ==========================================================================
+   Fullscreen portrait (lightbox)
+   ========================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 500; /* above the navbar (100) and skip link (200), below the Intro (1000) */
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1.25rem 2.5rem;
+  background: rgba(11, 10, 16, 0);
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  opacity: 0;
+  transition:
+    opacity 0.45s ease,
+    background-color 0.45s ease,
+    backdrop-filter 0.45s ease,
+    -webkit-backdrop-filter 0.45s ease;
+}
+.lightbox.is-open {
+  opacity: 1;
+  background: rgba(11, 10, 16, 0.94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.lightbox__glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 55% at 50% 48%, rgba(113, 55, 200, 0.28), transparent 70%),
+    radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.lightbox__figure {
+  position: relative;
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(14px) scale(0.95);
+  transition:
+    opacity 0.9s var(--vinyl-ease, ease) 0.1s,
+    filter 0.9s var(--vinyl-ease, ease) 0.1s,
+    transform 0.9s var(--vinyl-ease, ease) 0.1s;
+}
+.lightbox.is-open .lightbox__figure {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.lightbox__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 880px);
+  max-height: calc(100svh - 10rem);
+  border-radius: 18px;
+  box-shadow:
+    0 50px 120px -30px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(229, 217, 255, 0.12),
+    0 0 120px -40px rgba(113, 55, 200, 0.6);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.lightbox__caption {
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--lavender);
+  opacity: 0.8;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem 0.55rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(25, 21, 34, 0.7);
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.lightbox__close:hover {
+  color: var(--highlight);
+  border-color: rgba(167, 139, 250, 0.6);
+  background: rgba(167, 139, 250, 0.14);
+}
+.lightbox__close:focus-visible { border-radius: 999px; }
+.lightbox__close kbd {
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+}
+@media (pointer: coarse) {
+  .lightbox__close kbd { display: none; }
+}
+
+/* ==========================================================================
+   Reduced motion: no entrance, no morph animation drama (the global rule in
+   index.css already shortens transitions). Spin and pulse are handled in the
+   engine, which draws a still ring instead of animating.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .vinyl { animation: none; }
+  .lightbox__figure { filter: none; transform: none; }
+  .vinyl__img { transform: none; }
+}

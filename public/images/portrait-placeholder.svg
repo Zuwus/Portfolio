@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-labelledby="title">
+  <title id="title">Portrait placeholder</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#191522"/>
+      <stop offset="1" stop-color="#34186b"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#a78bfa" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#7137c8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="760" fill="url(#bg)"/>
+  <ellipse cx="300" cy="330" rx="260" ry="300" fill="url(#glow)"/>
+  <circle cx="300" cy="270" r="105" fill="#a78bfa" fill-opacity=".55"/>
+  <path d="M112 700c13-154 81-242 188-242s175 88 188 242" fill="#a78bfa" fill-opacity=".38"/>
+  <text x="300" y="736" text-anchor="middle" fill="#e5d9ff" font-family="sans-serif" font-size="22" letter-spacing="5">zoWos</text>
+</svg>

@@ -1,0 +1,26 @@
+/* The whole background layer: fixed behind everything, never catches clicks. */
+.living-network {
+  position: fixed;
+  inset: 0;
+  z-index: -1;            /* behind every section, above the page's own background colour */
+  overflow: hidden;
+  pointer-events: none;   /* clicks, taps and keyboard focus pass straight through */
+  --ln-level: 1;          /* 1 at the top of the page, 0 further down (set by the engine) */
+}
+
+/* Ambient purple light. Its strength follows --ln-level:
+   full strength on the Hero, about 30% on the quieter sections. */
+.living-network__glow {
+  position: absolute;
+  inset: 0;
+  opacity: calc(0.3 + 0.7 * var(--ln-level));
+  background:
+    radial-gradient(ellipse 55% 50% at 72% 38%, rgba(113, 55, 200, 0.22), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 10% 90%, rgba(167, 139, 250, 0.06), transparent 70%);
+}
+
+.living-network__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

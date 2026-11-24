@@ -1,0 +1,34 @@
+.wordmark {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+.wordmark__w {
+  color: var(--lavender);
+  text-shadow: 0 0 22px rgba(167, 139, 250, 0.55);
+}
+.wordmark--interactive { display: inline-flex; align-items: baseline; }
+.wordmark__home { color: inherit; }
+.wordmark__home + .wordmark__control,
+.wordmark__control + .wordmark__home { margin-left: -0.04em; }
+.wordmark__control {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, text-shadow 0.2s ease;
+}
+.wordmark__control:hover {
+  color: var(--highlight);
+  text-shadow: 0 0 24px rgba(167, 139, 250, 0.85);
+}
+.wordmark__control[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+.wordmark--md { font-size: 1.6rem; }
+.wordmark--lg { font-size: 2.4rem; }

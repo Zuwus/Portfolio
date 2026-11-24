@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Scroll reveal. Only `opacity` and `transform` are animated, so the layout
+   never shifts and the browser can run it smoothly on the GPU.
+   JS (useReveal) adds .is-visible the first time an element enters the screen.
+   ========================================================================== */
+
+/* ---------- Starting state (hidden, slightly offset) ---------- */
+.reveal {
+  --reveal-ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* same easing as the hero */
+  --reveal-duration: 0.8s;
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: var(--reveal-duration);
+  transition-timing-function: var(--reveal-ease);
+  transition-delay: var(--reveal-delay, 0ms); /* set per element by <Reveal delay> */
+  will-change: opacity, transform;
+}
+
+/* Variants: where the element starts. Distances are small on purpose. */
+.reveal--up { transform: translateY(28px); }
+.reveal--left { transform: translateX(-28px); }
+.reveal--right { transform: translateX(28px); }
+.reveal--fade { transform: none; }
+
+/* A slower, slightly larger entrance, used once for the featured project */
+.reveal--cinematic {
+  --reveal-duration: 1.2s;
+  transform: translateY(48px) scale(0.97);
+}
+
+/* ---------- Final state ---------- */
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  will-change: auto; /* release the GPU hint once the animation is finished */
+}
+
+/* ---------- Reduced motion: show everything immediately, no movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+}

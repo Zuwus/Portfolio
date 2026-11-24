@@ -1,0 +1,100 @@
+/* ========== Layout ========== */
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav-height) + 2rem) 0 4rem;
+}
+/* Faint grid that fades out toward the left: the "futuristic" detail */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(167, 139, 250, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(167, 139, 250, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 75% 45%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 75% 45%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero__inner {
+  position: relative;
+  display: grid;
+  gap: 3.5rem;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .hero__inner { grid-template-columns: 1.05fr 0.95fr; gap: 4rem; }
+}
+
+/* ========== Text column ========== */
+.hero__content { display: flex; flex-direction: column; align-items: flex-start; }
+/* The page's one entrance moment: text rises in, staggered */
+.hero__content > * { animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero__content > :nth-child(2) { animation-delay: 0.08s; }
+.hero__content > :nth-child(3) { animation-delay: 0.16s; }
+.hero__content > :nth-child(4) { animation-delay: 0.24s; }
+.hero__content > :nth-child(5) { animation-delay: 0.32s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The button: "both" would freeze `transform: none` after the entrance and block
+   the hover lift below. "backwards" only applies the starting frame during the
+   delay, then hands control back to normal CSS. */
+.hero__content > .btn { animation-fill-mode: backwards; }
+
+/* Button hover: a gentle lift and purple glow */
+.hero__content .btn {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.hero__content .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -14px rgba(113, 55, 200, 0.85);
+}
+
+.hero__greeting {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--lavender);
+  margin-bottom: 1.25rem;
+}
+.hero__title {
+  font-family: var(--font-heading);
+  font-size: clamp(3rem, 8vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.hero__title span { display: block; }
+.hero__role {
+  margin-top: 1.5rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  background: linear-gradient(90deg, var(--highlight), var(--lavender) 55%, #9a6df0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero__intro {
+  max-width: 46ch;
+  margin: 1.5rem 0 2.25rem;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+}
+
+/* ========== Reduced motion ========== */
+@media (prefers-reduced-motion: reduce) {
+  .hero__content > * { animation: none; }
+  .hero__content .btn:hover { transform: none; }
+}

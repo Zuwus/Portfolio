@@ -1,0 +1,221 @@
+/* ========== Overlay: covers the whole viewport ========== */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000; /* above the navbar (100) and the skip link (200) */
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--bg);
+  touch-action: none;           /* no scroll gestures on phones while it is open */
+  overscroll-behavior: contain;
+}
+
+/* ========== Atmosphere: soft purple lighting, fades in on arrival ========== */
+.intro__atmosphere {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(55% 45% at 50% 50%, rgba(113, 55, 200, 0.26), transparent 70%),
+    radial-gradient(35% 35% at 85% 15%, rgba(167, 139, 250, 0.07), transparent 70%);
+  animation:
+    intro-atmosphere-in 2.4s ease backwards,
+    intro-breathe 9s ease-in-out 2.4s infinite;
+  transition: opacity 0.6s ease;
+}
+@keyframes intro-atmosphere-in { from { opacity: 0; } }
+@keyframes intro-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.intro--expanding .intro__atmosphere { opacity: 0; }
+
+/* ========== The word: "zo" + W + "os" in one row ========== */
+/* The size fits both the big W and the full wordmark, even on narrow phones */
+.intro__word {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: min(26vw, 28vmin, 14rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  /* ARRIVAL: the W fades into the center of the screen */
+  animation: intro-arrive 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes intro-arrive {
+  from { opacity: 0; transform: scale(0.94); filter: blur(10px); }
+}
+
+/* "zo" and "os": invisible and far away until the visitor clicks */
+.intro__part {
+  color: var(--text);
+  opacity: 0;
+  filter: blur(10px);
+  transition:
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.9s ease,
+    filter 0.9s ease;
+}
+.intro__part--left { transform: translateX(-55vw); }
+.intro__part--right { transform: translateX(55vw); transition-delay: 0.08s; }
+
+/* CLICK: they slide in from opposite sides and settle around the W */
+.intro--assembling .intro__part {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+/* TRANSITION: they fade out while the W turns into light */
+.intro--expanding .intro__part {
+  opacity: 0;
+  filter: none;
+  transform: none;
+  transition-duration: 0.6s;
+}
+
+/* ========== The W (a real button) ========== */
+.intro__w-wrap {
+  position: relative;
+  display: inline-flex;
+  isolation: isolate; /* keeps the glow behind the letter */
+}
+.intro__w {
+  margin: 0;
+  border: 0;
+  background: linear-gradient(160deg, var(--highlight) 0%, var(--lavender) 42%, var(--purple) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font: inherit;
+  line-height: 1;
+  letter-spacing: inherit;
+  padding: 0 0.02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.35)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.6s ease,
+    opacity 0.9s ease;
+}
+.intro__w:focus-visible {
+  outline: 2px solid var(--lavender);
+  outline-offset: 0.12em;
+  border-radius: 0.12em;
+}
+
+/* HOVER (and keyboard focus): enlarge, stronger glow, a hint of depth */
+.intro--waiting .intro__w:hover,
+.intro--waiting .intro__w:focus-visible {
+  transform: perspective(900px) rotateX(8deg) scale(1.1);
+  filter: drop-shadow(0 0 40px rgba(167, 139, 250, 0.7)) drop-shadow(0 20px 22px rgba(0, 0, 0, 0.55));
+}
+
+/* After the click the W is no longer a button the visitor can press */
+.intro:not(.intro--waiting) .intro__w {
+  pointer-events: none;
+  cursor: default;
+}
+
+/* ========== Glow behind the W ========== */
+.intro__glow {
+  position: absolute;
+  inset: -45%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(113, 55, 200, 0.6), transparent 65%);
+  filter: blur(28px);
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.intro--waiting .intro__w-wrap:hover .intro__glow,
+.intro--waiting .intro__w-wrap:focus-within .intro__glow {
+  opacity: 1;
+  transform: scale(1.2);
+}
+.intro--assembling .intro__glow { opacity: 0.85; transform: scale(1.3); }
+.intro--expanding .intro__glow { opacity: 1; transform: scale(2.4); }
+
+/* ========== TRANSITION: the W expands into a soft purple light field ========== */
+.intro--expanding .intro__w {
+  transform: scale(1.6);
+  opacity: 0;
+  filter: drop-shadow(0 0 60px rgba(229, 217, 255, 0.95));
+  transition:
+    transform 1.1s ease-in,
+    opacity 0.9s ease-in 0.1s,
+    filter 0.9s ease;
+}
+
+.intro__light {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(229, 217, 255, 0.95) 0%,
+    rgba(167, 139, 250, 0.7) 24%,
+    rgba(113, 55, 200, 0.42) 48%,
+    transparent 70%
+  );
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0;
+  pointer-events: none;
+}
+.intro--expanding .intro__light {
+  animation: intro-light 1.8s cubic-bezier(0.5, 0, 0.25, 1) forwards;
+}
+@keyframes intro-light {
+  0%   { transform: translate(-50%, -50%) scale(0.05); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(5.5); opacity: 0.85; }
+}
+
+/* Reveal: the whole overlay dissolves, uncovering the portfolio underneath.
+   Starts at 0.95s and ends at 1.8s, just before the 1.9s timer removes it. */
+.intro--expanding { animation: intro-dissolve 0.85s ease 0.95s forwards; }
+.intro--leaving { animation: intro-dissolve 0.45s ease forwards; }
+@keyframes intro-dissolve { to { opacity: 0; } }
+
+/* ========== Hint + Skip ========== */
+.intro__hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(14vh, 5rem);
+  text-align: center;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  pointer-events: none;
+  animation: intro-ui-in 1.2s ease 2.4s backwards;
+  transition: opacity 0.4s ease;
+}
+.intro:not(.intro--waiting) .intro__hint { opacity: 0; }
+
+.intro__skip {
+  position: absolute;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  padding: 0.5rem 1rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  animation: intro-ui-in 1s ease 1.2s backwards;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.intro__skip:hover { color: var(--text); border-color: var(--border-strong); }
+
+@keyframes intro-ui-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
