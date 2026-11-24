@@ -1,4 +1,5 @@
 import { ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react'
+import Reveal from './Reveal.jsx'
 import './Contact.css'
 
 /* ==========================================================================
@@ -52,8 +53,9 @@ function breakableValue(value) {
   )
 }
 
-// One row in the channel list. A row with an `href` is a link;
+// The content of one channel row. A row with an `href` is a link;
 // a row without one (LinkedIn for now) is plain text, not a dead link.
+// The <li> that holds each row (and its reveal) is created in Contact below.
 function Channel({ channel }) {
   const { label, value, href, external, Icon } = channel
 
@@ -71,54 +73,66 @@ function Channel({ channel }) {
   )
 
   if (!href) {
-    return <li className="contact__channel contact__channel--soon">{content}</li>
+    return <div className="contact__channel contact__channel--soon">{content}</div>
   }
 
   return (
-    <li>
-      <a
-        className="contact__channel"
-        href={href}
-        {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-        aria-label={
-          external
-            ? `${label}: ${value}, opens in a new tab`
-            : `${label}: ${value}`
-        }
-      >
-        {content}
-      </a>
-    </li>
+    <a
+      className="contact__channel"
+      href={href}
+      {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
+      aria-label={
+        external
+          ? `${label}: ${value}, opens in a new tab`
+          : `${label}: ${value}`
+      }
+    >
+      {content}
+    </a>
   )
 }
 
 // Contact = the natural end of the page: an invitation, then the ways to reach me.
+// Reveal order: label, heading, text, button (left side), then the channels
+// slide in from the right, one after another.
 function Contact() {
   return (
     <section id="contact" className="contact" aria-labelledby="contact-title">
       <div className="contact__inner container">
         <div className="contact__panel">
           <div className="contact__intro">
-            <p className="contact__label">Contact</p>
+            <Reveal as="p" className="contact__label">
+              Contact
+            </Reveal>
 
-            <h2 id="contact-title" className="contact__title">
+            <Reveal as="h2" id="contact-title" className="contact__title" delay={80}>
               Have an idea? <span className="contact__accent">Let's make something happen.</span>
-            </h2>
+            </Reveal>
 
-            <p className="contact__text">
+            <Reveal as="p" className="contact__text" delay={160}>
               I'm always happy to talk about projects, cloud, and automation, or to hear
               about an opportunity to learn something new.
-            </p>
+            </Reveal>
 
-            <a className="btn" href={`mailto:${EMAIL}`}>
-              <Mail size={18} aria-hidden="true" />
-              Send an Email
-            </a>
+            {/* The button has its own hover effect, so it is wrapped, not revealed directly */}
+            <Reveal delay={240}>
+              <a className="btn" href={`mailto:${EMAIL}`}>
+                <Mail size={18} aria-hidden="true" />
+                Send an Email
+              </a>
+            </Reveal>
           </div>
 
           <ul className="contact__channels" aria-label="Ways to get in touch">
-            {CHANNELS.map((channel) => (
-              <Channel key={channel.id} channel={channel} />
+            {CHANNELS.map((channel, index) => (
+              <Reveal
+                as="li"
+                key={channel.id}
+                variant="right"
+                delay={200 + index * 100}
+              >
+                <Channel channel={channel} />
+              </Reveal>
             ))}
           </ul>
         </div>

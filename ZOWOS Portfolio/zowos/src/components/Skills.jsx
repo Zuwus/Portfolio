@@ -1,3 +1,4 @@
+import Reveal from './Reveal.jsx'
 import './Skills.css'
 
 // All skill data lives here, separate from the layout below.
@@ -53,35 +54,40 @@ function Skills() {
     <section id="skills" className="skills" aria-labelledby="skills-title">
       <div className="skills__inner container">
         <header className="skills__header">
-          <h2 id="skills-title" className="skills__title">
+          <Reveal as="h2" id="skills-title" className="skills__title">
             The Tools Behind the Ideas
-          </h2>
-          <p className="skills__subtitle">
+          </Reveal>
+          <Reveal as="p" className="skills__subtitle" delay={120}>
             A growing toolkit, built through curiosity and hands-on experience.
-          </p>
+          </Reveal>
         </header>
 
         <div className="skills__grid">
-          {/* One <article> per category, built by looping over the data */}
-          {SKILL_CATEGORIES.map((category) => (
-            <article
-              className="skills__panel"
-              key={category.id}
-              aria-labelledby={`skills-${category.id}`}
-            >
-              <h3 id={`skills-${category.id}`} className="skills__category">
-                {category.title}
-              </h3>
+          {/* One <article> per category, built by looping over the data.
+              Each panel is wrapped in <Reveal> (not revealed directly) so the
+              reveal and the panel's own hover effect never share a transition.
+              The grid has 2 columns on desktop, so the delay alternates
+              0ms / 120ms: the two panels in a row appear one after the other. */}
+          {SKILL_CATEGORIES.map((category, index) => (
+            <Reveal key={category.id} delay={(index % 2) * 120}>
+              <article
+                className="skills__panel"
+                aria-labelledby={`skills-${category.id}`}
+              >
+                <h3 id={`skills-${category.id}`} className="skills__category">
+                  {category.title}
+                </h3>
 
-              <ul className="skills__tags">
-                {category.skills.map((skill) => (
-                  <li className="skills__tag" key={skill.name} data-level={skill.level}>
-                    <span className="skills__name">{skill.name}</span>
-                    <span className="skills__level">{skill.level}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
+                <ul className="skills__tags">
+                  {category.skills.map((skill) => (
+                    <li className="skills__tag" key={skill.name} data-level={skill.level}>
+                      <span className="skills__name">{skill.name}</span>
+                      <span className="skills__level">{skill.level}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            </Reveal>
           ))}
         </div>
       </div>

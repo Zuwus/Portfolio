@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react'
+import Reveal from './Reveal.jsx'
 import './Projects.css'
 
 /* ==========================================================================
@@ -150,51 +151,63 @@ function ProjectDetails({ project, featured = false }) {
 
 /* ==========================================================================
    SECTION: heading, one large featured project, then two smaller cards.
+
+   Reveal plan:
+   - Featured project: the whole panel fades up slowly ("cinematic"), then its
+     text (200ms) and its screenshots (400ms) follow, a stagger inside the panel.
+   - The two cards reveal one after the other (0ms, then 150ms).
+   Panels are wrapped in <Reveal> rather than revealed directly, so the reveal
+   never competes with the panel's own hover lift.
    ========================================================================== */
 function Projects() {
   return (
     <section id="projects" className="projects" aria-labelledby="projects-title">
       <div className="projects__inner container">
         <header className="projects__header">
-          <h2 id="projects-title" className="projects__title">
+          <Reveal as="h2" id="projects-title" className="projects__title">
             Ideas Turned Into Projects
-          </h2>
-          <p className="projects__subtitle">
+          </Reveal>
+          <Reveal as="p" className="projects__subtitle" delay={120}>
             Work in progress and finished builds, each shown honestly at the stage it's in.
-          </p>
+          </Reveal>
         </header>
 
         <div className="projects__list">
           {/* Featured project: large layout with a screenshot composition */}
-          <article
-            className="project project--featured"
-            aria-labelledby={`project-${FEATURED_PROJECT.id}`}
-          >
-            <ProjectDetails project={FEATURED_PROJECT} featured />
+          <Reveal variant="cinematic">
+            <article
+              className="project project--featured"
+              aria-labelledby={`project-${FEATURED_PROJECT.id}`}
+            >
+              <Reveal delay={250}>
+                <ProjectDetails project={FEATURED_PROJECT} featured />
+              </Reveal>
 
-            <div className="project__shots">
-              {/* The list never reorders, so using the index as the key is safe here */}
-              {FEATURED_PROJECT.screenshots.map((shot, index) => (
-                <ScreenshotSlot
-                  key={index}
-                  shot={shot}
-                  className={index === 0 ? 'project__shot--main' : ''}
-                />
-              ))}
-            </div>
-          </article>
+              <Reveal className="project__shots" delay={400}>
+                {/* The list never reorders, so using the index as the key is safe here */}
+                {FEATURED_PROJECT.screenshots.map((shot, index) => (
+                  <ScreenshotSlot
+                    key={index}
+                    shot={shot}
+                    className={index === 0 ? 'project__shot--main' : ''}
+                  />
+                ))}
+              </Reveal>
+            </article>
+          </Reveal>
 
-          {/* Supporting projects: two smaller cards */}
+          {/* Supporting projects: two smaller cards, revealed one after the other */}
           <div className="projects__secondary">
-            {SUPPORTING_PROJECTS.map((project) => (
-              <article
-                className="project project--card"
-                key={project.id}
-                aria-labelledby={`project-${project.id}`}
-              >
-                <ScreenshotSlot shot={project.screenshots[0]} />
-                <ProjectDetails project={project} />
-              </article>
+            {SUPPORTING_PROJECTS.map((project, index) => (
+              <Reveal key={project.id} delay={index * 150}>
+                <article
+                  className="project project--card"
+                  aria-labelledby={`project-${project.id}`}
+                >
+                  <ScreenshotSlot shot={project.screenshots[0]} />
+                  <ProjectDetails project={project} />
+                </article>
+              </Reveal>
             ))}
           </div>
         </div>

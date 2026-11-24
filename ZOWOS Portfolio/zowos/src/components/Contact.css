@@ -2,7 +2,6 @@
 .contact {
   position: relative;
   padding: clamp(5rem, 10vw, 8rem) 0 clamp(4rem, 8vw, 6rem);
-  overflow: hidden;
 }
 /* Soft glow, centred low so the page ends in light (About: left, Skills: right) */
 .contact::before {
@@ -89,6 +88,19 @@
   color: var(--text-muted);
 }
 
+/* The email button: a gentle lift and purple glow on hover */
+.contact__intro .btn {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.contact__intro .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px -14px rgba(113, 55, 200, 0.85);
+}
+
 /* ========== Channels (right) ========== */
 .contact__channels { display: grid; gap: 0.75rem; }
 
@@ -100,12 +112,17 @@
   background: rgba(11, 10, 16, 0.55);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 a.contact__channel:hover {
   background: rgba(167, 139, 250, 0.1);
   border-color: var(--lavender);
   transform: translateY(-2px);
+  box-shadow: 0 14px 32px -18px rgba(113, 55, 200, 0.8);
 }
 
 .contact__icon {
@@ -129,7 +146,7 @@ a.contact__channel:hover {
   overflow-wrap: break-word; /* last-resort safety so nothing forces sideways scroll */
 }
 
-.contact__arrow { flex: none; color: var(--lavender); transition: transform 0.2s ease; }
+.contact__arrow { flex: none; color: var(--lavender); transition: transform 0.25s ease; }
 a.contact__channel:hover .contact__arrow { transform: translate(2px, -2px); }
 
 /* Small phones: tighter rows so the text gets enough room */
@@ -144,3 +161,10 @@ a.contact__channel:hover .contact__arrow { transform: translate(2px, -2px); }
 .contact__channel--soon { border-style: dashed; }
 .contact__channel--soon .contact__icon { color: var(--text-muted); }
 .contact__channel--soon .contact__channel-value { color: var(--text-muted); }
+
+/* Reduced motion: keep colour/glow changes, drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  .contact__intro .btn:hover,
+  a.contact__channel:hover,
+  a.contact__channel:hover .contact__arrow { transform: none; }
+}

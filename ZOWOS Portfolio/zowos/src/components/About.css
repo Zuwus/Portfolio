@@ -2,7 +2,6 @@
 .about {
   position: relative;
   padding: clamp(5rem, 10vw, 8rem) 0;
-  overflow: hidden;
 }
 
 .about::before {

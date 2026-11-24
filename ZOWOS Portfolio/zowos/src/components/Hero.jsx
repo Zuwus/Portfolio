@@ -1,4 +1,4 @@
-import HeroVisual from './HeroVisual.jsx'
+import VinylPlayer from './VinylPlayer.jsx'
 import './Hero.css'
 
 // Hero = the first thing a visitor sees. Editorial split: text left, artwork right.
@@ -25,7 +25,7 @@ function Hero() {
           <a className="btn" href="#projects">Explore My Work</a>
         </div>
 
-        <HeroVisual />
+        <VinylPlayer />
       </div>
     </section>
   )

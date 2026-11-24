@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Wordmark from './Wordmark.jsx'
+import { useSharedVinylAudio } from './VinylAudioContext.jsx'
 import './Navbar.css'
 
 // Data lives in an array so the JSX below can loop over it with .map().
@@ -8,6 +9,7 @@ const NAV_LINKS = [
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
+  { label: 'Photography', href: '#photography' },
   { label: 'Contact', href: '#contact' },
 ]
 
@@ -15,6 +17,7 @@ function Navbar() {
   // State = values React remembers; changing them re-renders the component.
   const [isOpen, setIsOpen] = useState(false)       // is the mobile menu open?
   const [isScrolled, setIsScrolled] = useState(false) // has the page scrolled down?
+  const { playing, status, toggle } = useSharedVinylAudio()
 
   // Effect 1: watch scrolling so the bar gains a glass background.
   useEffect(() => {
@@ -35,13 +38,22 @@ function Navbar() {
   }, [isOpen])
 
   const closeMenu = () => setIsOpen(false)
+  const handleSoundtrackToggle = () => {
+    closeMenu()
+    toggle()
+  }
 
   return (
     <header className={`navbar ${isScrolled ? 'navbar--scrolled' : ''}`}>
       <nav className="navbar__inner container" aria-label="Main">
-        <a href="#home" className="navbar__brand" onClick={closeMenu} aria-label="zoWos, back to top">
-          <Wordmark />
-        </a>
+        <div className="navbar__brand" onClick={closeMenu}>
+          <Wordmark
+            soundtrackControl
+            playing={playing}
+            unavailable={status === 'unavailable'}
+            onToggleSoundtrack={handleSoundtrackToggle}
+          />
+        </div>
 
         <button
           type="button"

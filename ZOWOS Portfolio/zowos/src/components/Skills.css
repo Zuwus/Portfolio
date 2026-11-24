@@ -2,7 +2,6 @@
 .skills {
   position: relative;
   padding: clamp(5rem, 10vw, 8rem) 0;
-  overflow: hidden;
 }
 /* Soft glow on the right edge (About's glow is on the left) */
 .skills::before {
@@ -44,6 +43,10 @@
   .skills__grid { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
 }
 
+/* Each panel sits inside a <Reveal> wrapper (the grid item).
+   height: 100% keeps the two panels in a row the same height, as before. */
+.skills__grid > .reveal > .skills__panel { height: 100%; }
+
 .skills__panel {
   position: relative;
   padding: clamp(1.5rem, 3vw, 2rem);
@@ -51,9 +54,15 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: border-color 0.25s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
-.skills__panel:hover { border-color: var(--border-strong); }
+/* Hover: the border turns a soft purple and a faint glow appears underneath */
+.skills__panel:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+  box-shadow:
+    0 0 0 1px rgba(167, 139, 250, 0.1),
+    0 18px 48px -24px rgba(113, 55, 200, 0.65);
+}
 /* A faint highlight line along the top edge of each panel */
 .skills__panel::before {
   content: '';
