@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSharedVinylAudio } from './VinylAudioContext.jsx'
 import './Intro.css'
 
 /* ==========================================================================
@@ -56,14 +57,21 @@ function Intro() {
   // The one piece of state that drives everything: which stage are we in?
   const [stage, setStage] = useState(() => (shouldPlayIntro() ? 'waiting' : 'done'))
   const overlayRef = useRef(null)
+  const enteredRef = useRef(false)
+  const { playFromStart } = useSharedVinylAudio()
   const isActive = stage !== 'done'
 
   // Visitor clicks, taps, or presses Enter/Space on the W.
-  const handleEnter = () => {
-    if (stage !== 'waiting') return
+  const handleEnter = useCallback(() => {
+    if (stage !== 'waiting' || enteredRef.current) return
+    enteredRef.current = true
     markIntroSeen()
+    // Start the shared soundtrack in the user's interaction turn, before the
+    // intro stage changes. A playback error is handled by the audio hook and
+    // never blocks the transition.
+    void playFromStart()
     setStage('assembling')
-  }
+  }, [playFromStart, stage])
 
   // "Skip intro" button or Escape key. useCallback keeps the same function
   // between renders so the keyboard effect below does not re-subscribe each time.
@@ -111,15 +119,20 @@ function Intro() {
     return () => others.forEach((el) => el.removeAttribute('inert'))
   }, [isActive])
 
-  // EFFECT 4: Escape key skips the intro.
+  // EFFECT 4: W enters the portfolio; Escape skips the intro.
   useEffect(() => {
     if (!isActive) return
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') skip()
+      if (event.key === 'Escape') {
+        skip()
+      } else if (stage === 'waiting' && event.key.toLowerCase() === 'w' && !event.repeat) {
+        event.preventDefault()
+        handleEnter()
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [isActive, skip])
+  }, [handleEnter, isActive, skip, stage])
 
   // All hooks are above this line. Once done, render nothing at all.
   if (stage === 'done') return null

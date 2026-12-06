@@ -70,7 +70,13 @@ export function useVinylAudio(src, { loop = true } = {}) {
         setStatus('loading')
       }
     }
-    const onError = () => flagUnavailable(audio.error || new Error('The soundtrack request failed.'))
+    const onError = () => {
+      // Strict Mode can dispose an element while its media request is still
+      // settling. Ignore events from that old element instead of applying its
+      // error to the currently active soundtrack.
+      if (audioRef.current !== audio) return
+      flagUnavailable(audio.error || new Error('The soundtrack request failed.'))
+    }
 
     audio.addEventListener('loadedmetadata', onReady)
     audio.addEventListener('canplay', onReady)
@@ -80,6 +86,8 @@ export function useVinylAudio(src, { loop = true } = {}) {
     audio.addEventListener('waiting', onWaiting)
     audio.addEventListener('ended', onPause)
     audio.addEventListener('error', onError)
+    // Assigning src starts resource selection. Calling load() here would
+    // immediately restart that request and can race with effect cleanup.
     audio.src = src
 
     return () => {
@@ -94,7 +102,6 @@ export function useVinylAudio(src, { loop = true } = {}) {
 
       audio.pause()
       audio.removeAttribute('src')
-      audio.load()
 
       const graph = graphRef.current
       graphRef.current = null
@@ -170,14 +177,22 @@ export function useVinylAudio(src, { loop = true } = {}) {
     return graphRef.current
   }, [])
 
-  const toggle = useCallback(async () => {
+  const toggle = useCallback(async ({ fromStart = false } = {}) => {
     const audio = audioRef.current
     if (!audio || statusRef.current === 'unavailable') return
 
-    if (!audio.paused) {
+    if (!audio.paused && !fromStart) {
       audio.pause()
       setPlaybackError('')
       return
+    }
+
+    if (fromStart) {
+      try {
+        audio.currentTime = 0
+      } catch {
+        // A not-yet-loaded media element is already at its initial position.
+      }
     }
 
     const graph = ensureGraph()
@@ -201,6 +216,10 @@ export function useVinylAudio(src, { loop = true } = {}) {
     }
 
     const [resumeResult, playResult] = await Promise.allSettled([resumePromise, playPromise])
+
+    // The effect may have replaced or disposed this element while either
+    // browser promise was pending.
+    if (audioRef.current !== audio) return
 
     if (playResult.status === 'rejected') {
       const error = playResult.reason
@@ -248,6 +267,8 @@ export function useVinylAudio(src, { loop = true } = {}) {
     }
   }, [ensureGraph, flagUnavailable, src])
 
+  const playFromStart = useCallback(() => toggle({ fromStart: true }), [toggle])
+
   const getSpectrum = useCallback(() => {
     const graph = graphRef.current
     if (!graph?.analyser || graph.ctx.state !== 'running') return null
@@ -255,5 +276,5 @@ export function useVinylAudio(src, { loop = true } = {}) {
     return graph.data
   }, [])
 
-  return { status, playing, playbackError, toggle, getSpectrum }
+  return { status, playing, playbackError, toggle, playFromStart, getSpectrum }
 }

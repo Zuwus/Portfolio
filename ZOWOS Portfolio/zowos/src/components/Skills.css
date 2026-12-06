@@ -83,26 +83,25 @@
   letter-spacing: -0.02em;
 }
 
-/* ========== Tags: skill name + experience level ========== */
-.skills__tags { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+/* ========== Skill tags ========== */
+.skills__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
 
 .skills__tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
   padding: 0.4rem 0.85rem;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: rgba(167, 139, 250, 0.06);
 }
-.skills__name { font-size: 0.95rem; font-weight: 500; color: var(--text); }
-.skills__level {
-  padding-left: 0.65rem;
-  border-left: 1px solid var(--border-strong);
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
 
-/* Quiet visual hierarchy by level (the text label always carries the meaning) */
-.skills__tag[data-level='Familiar'] .skills__level { color: var(--lavender); }
-.skills__tag[data-level='Hands-on'] .skills__level { color: var(--highlight); }
+.skills__name {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--text);
+}

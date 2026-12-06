@@ -22,7 +22,7 @@ export const DISC_FOCUS = '50% 70%'
 
 // ---- YOUR MUSIC -----------------------------------------------------------
 // Existing soundtrack is M4A with a doubled extension. It never autoplays.
-export const AUDIO_SRC = `${BASE}audio/zowos-track.m4a.m4a`
+export const AUDIO_SRC = `${BASE}audio/zowos-track-fixed.m4a`
 export const LOOP_AUDIO = true
 
 // ---- FEEL -----------------------------------------------------------------
