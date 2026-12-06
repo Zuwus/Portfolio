@@ -42,7 +42,7 @@ const PROJECTS = [
     name: 'Student Dashboard',
     description:
       'A React-based course management application that lets students add, search, complete, and delete courses while tracking dashboard statistics.',
-    technologies: ['React', 'JavaScript', 'Vite', 'CSS', 'localStorage'],
+    technologies: ['React', 'JavaScript', 'Vite', 'CSS'],
     status: { label: 'Completed', tone: 'completed' },
     links: [
       {
