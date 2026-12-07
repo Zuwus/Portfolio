@@ -15,7 +15,7 @@ const SKILL_CATEGORIES = [
   {
     id: 'tools',
     title: 'Tools',
-    skills: ['Git', 'GitHub', 'VS Code', 'Supabase', 'Ollama'],
+    skills: ['Git', 'GitHub', 'VS Code', 'Supabase', 'Ollama', 'Cloudfare'],
   },
   {
     id: 'technologies',
