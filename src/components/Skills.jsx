@@ -1,3 +1,4 @@
+
 import Reveal from './Reveal.jsx'
 import './Skills.css'
 
@@ -10,24 +11,17 @@ const SKILL_CATEGORIES = [
   {
     id: 'web-development',
     title: 'Web Development',
-    skills: ['HTML', 'CSS', 'React'],
+    skills: ['HTML', 'CSS', 'React', 'Tailwind CSS'],
   },
   {
     id: 'tools',
     title: 'Tools',
-    skills: ['Git', 'GitHub', 'VS Code', 'Supabase', 'Ollama', 'Cloudfare'],
+    skills: ['Git', 'GitHub', 'VS Code', 'Vite'],
   },
   {
     id: 'technologies',
     title: 'Technologies',
-    skills: [
-      'SQLite',
-      'Supabase',
-      'Streamlit',
-      'Vite',
-      'TypeScript',
-      'Tauri',
-      'Tailwind CSS',
+    skills: ['Supabase', 'SQLite', 'Streamlit', 'Tauri', 'Ollama', 'Cloudflare',
     ],
   },
 ]
@@ -75,4 +69,5 @@ function Skills() {
     </section>
   )
 }
+
 export default Skills
