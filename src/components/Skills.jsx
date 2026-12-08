@@ -5,7 +5,7 @@ const SKILL_CATEGORIES = [
   {
     id: 'programming',
     title: 'Programming',
-    skills: ['Java', 'C++', 'JavaScript', 'Python', 'Lua'],
+    skills: ['Java', 'C++', 'JavaScript', 'Python', 'TypeScript', 'Rust'],
   },
   {
     id: 'web-development',
